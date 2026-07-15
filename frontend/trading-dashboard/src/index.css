@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+/*
+  Design tokens — Bloomberg-Terminal-inspired institutional trading UI.
+  The brief names this reference point explicitly, so we lean into the
+  authentic vernacular: true-black panels, amber signature accent,
+  monospaced tabular data, sharp (non-rounded) edges.
+
+  Color:
+    --color-void     #0B0D10  page background
+    --color-panel    #12151A  panel/card background
+    --color-hairline #232830  borders/dividers
+    --color-ink      #E4E7EB  primary text
+    --color-mute     #6B7785  secondary text / labels
+    --color-amber    #FF9F0A  signature accent (brand, neutral signal)
+    --color-gain     #1FD67A  positive price/return
+    --color-loss     #FF4D4D  negative price/return
+*/
+
+@theme {
+  --color-void: #0B0D10;
+  --color-panel: #12151A;
+  --color-panel-raised: #171B21;
+  --color-hairline: #232830;
+  --color-ink: #E4E7EB;
+  --color-mute: #6B7785;
+  --color-amber: #FF9F0A;
+  --color-gain: #1FD67A;
+  --color-loss: #FF4D4D;
+
+  --font-display: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SF Mono", Consolas, monospace;
+}
+
+html, body {
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+}
+
+/* Tabular numerals everywhere data appears — non-negotiable for a price grid */
+.font-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature element: continuous scrolling ticker tape */
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 38s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+}
+
+/* Visible keyboard focus ring, terminal-style (square, amber) */
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 1px;
+}
+
+* {
+  border-color: var(--color-hairline);
+}

@@ -1,0 +1,14 @@
+{
+  "Jwt": {
+    "Secret": "REPLACE_WITH_64_CHAR_RANDOM_SECRET"
+  },
+  "AiEngine": {
+    "BaseUrl": "http://ai-engine:8001"
+  },
+  "Cors": {
+    "AllowedOrigin": "https://yourdomain.com"
+  },
+  "ConnectionStrings": {
+    "TradingDb": "Server=sql-server;Database=TradingPlatform;User Id=sa;Password=REPLACE;TrustServerCertificate=True"
+  }
+}

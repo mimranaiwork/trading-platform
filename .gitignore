@@ -1,0 +1,30 @@
+# Secrets — NEVER commit
+.env
+appsettings.Production.json
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+ml-training/venv/
+
+# .NET
+bin/
+obj/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Data & models (train locally, don't commit large binaries)
+ml-training/data/sample_ohlcv.csv
+ml-training/models/*.zip
+ml-training/models/*.pt
+ml-training/models/*.joblib
+ml-training/results/
+
+# OS
+.DS_Store
+Thumbs.db

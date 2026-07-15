@@ -1,0 +1,86 @@
+version: "3.9"
+
+# Full production stack. Start with:
+#   cp .env.example .env    # fill in your secrets
+#   docker compose up -d
+#
+# Or start just the services you need for dev:
+#   docker compose up ai-engine dotnet-api
+
+services:
+
+  # ── SQL Server 2022 ─────────────────────────────────────────────────────────
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "${SQL_SA_PASSWORD}"
+      MSSQL_DB: TradingPlatform
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q '.' /proc/1/status && exit 0 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # ── Python AI engine ─────────────────────────────────────────────────────────
+  ai-engine:
+    build:
+      context: .
+      dockerfile: ai-engine/Dockerfile
+    environment:
+      DATA_SOURCE: "${DATA_SOURCE:-sample}"
+      ALPACA_API_KEY: "${ALPACA_API_KEY:-}"
+      ALPACA_SECRET_KEY: "${ALPACA_SECRET_KEY:-}"
+      DOTNET_API_URL: "http://dotnet-api:5080"
+      OMP_NUM_THREADS: "1"
+      KMP_DUPLICATE_LIB_OK: "TRUE"
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./ml-training:/app/ml-training:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 15s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
+
+  # ── .NET 8 API ────────────────────────────────────────────────────────────────
+  dotnet-api:
+    build:
+      context: ./backend/TradingPlatform.Api
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      AiEngine__BaseUrl: "http://ai-engine:8001"
+      Cors__AllowedOrigin: "http://localhost:3000"
+      Jwt__Secret: "${JWT_SECRET}"
+      Jwt__Issuer: "TradingPlatform.Api"
+      ConnectionStrings__TradingDb: "Server=sql-server;Database=TradingPlatform;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True"
+    ports:
+      - "5080:5080"
+    depends_on:
+      sql-server:
+        condition: service_healthy
+      ai-engine:
+        condition: service_healthy
+
+  # ── React dashboard (production static build via nginx) ───────────────────────
+  frontend:
+    build:
+      context: ./frontend/trading-dashboard
+      dockerfile: Dockerfile
+      args:
+        VITE_API_ORIGIN: "http://localhost:5080"
+    ports:
+      - "3000:80"
+    depends_on:
+      - dotnet-api
+
+volumes:
+  sqldata:
