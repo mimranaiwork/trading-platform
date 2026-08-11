@@ -62,6 +62,9 @@ services:
       Jwt__Secret: "${JWT_SECRET}"
       Jwt__Issuer: "TradingPlatform.Api"
       ConnectionStrings__TradingDb: "Server=sql-server;Database=TradingPlatform;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True"
+      Gtn__AppKey: "${GTN_APP_KEY:-}"
+      Gtn__AppSecret: "${GTN_APP_SECRET:-}"
+      Gtn__PrivateKeyBase16: "${GTN_PRIVATE_KEY_HEX:-}"
     ports:
       - "5080:5080"
     depends_on:
