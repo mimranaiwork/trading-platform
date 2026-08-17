@@ -3,6 +3,7 @@ using TradingPlatform.Api.BackgroundServices;
 using TradingPlatform.Api.Data;
 using TradingPlatform.Api.Hubs;
 using TradingPlatform.Api.Services;
+using TradingPlatform.Api.Services.Gtn;
 
 // ── Choose implementation based on what's available ──────────────────────────
 //
@@ -69,6 +70,23 @@ builder.Services.AddSingleton<ITradingRepository, InMemoryTradingRepository>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddHttpClient<AiEngineClient>();
 builder.Services.AddHostedService<SignalBroadcastService>();
+
+// ── GTN (Global Trading Network) sandbox — Al Jazira Capital ─────────────────
+builder.Services.Configure<GtnOptions>(builder.Configuration.GetSection("Gtn"));
+builder.Services.AddHttpClient("GtnTrading", (sp, http) =>
+{
+    var opts = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GtnOptions>>().Value;
+    http.BaseAddress = new Uri(opts.TradingBaseUrl);
+    http.Timeout = TimeSpan.FromSeconds(20);
+});
+builder.Services.AddHttpClient("GtnMarketData", (sp, http) =>
+{
+    var opts = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GtnOptions>>().Value;
+    http.BaseAddress = new Uri(opts.MarketDataBaseUrl);
+    http.Timeout = TimeSpan.FromSeconds(20);
+});
+builder.Services.AddSingleton<GtnAuthService>();
+builder.Services.AddSingleton<GtnClient>();
 
 builder.Services.AddCors(options =>
     options.AddPolicy("AllowDashboard", policy =>
