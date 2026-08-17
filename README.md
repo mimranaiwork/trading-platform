@@ -1,11 +1,4 @@
-# Institutional Trading Platform — Working Foundation
-# Paper Account PA3WCUF5958D
-# 59d9b432-a19d-4fbf-b27d-7195f35e464a recovery key alpaca
-# https://paper-api.alpaca.markets/v2
-# PKUX6VTKYLL76F3Q3A7C6X4OWU key
-# secret CRbd6HZgevJteRaDM1uDwTCTmM3UoXkABdYqtUjkriMo
-# export ALPACA_API_KEY=PKUX6VTKYLL76F3Q3A7C6X4OWU
-# export ALPACA_SECRET_KEY=yCRbd6HZgevJteRaDM1uDwTCTmM3UoXkABdYqtUjkriMo
+ 
 This is a real, end-to-end-verified foundation for the platform described in
 the spec: a Bloomberg-Terminal-inspired trading system with an AI/ML signal
 engine, a .NET backend, and a React dashboard. It is **not** the full
